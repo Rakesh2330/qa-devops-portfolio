@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        BASE_URL = 'http://localhost:3000'
+        BASE_URL = 'http://host.docker.internal:3000'
         SELENIUM_URL = 'http://localhost:4444/wd/hub'
         APP_CONTAINER = 'mediashop-demo'
         TEST_CONTAINER = 'mediashop-test'
@@ -54,7 +54,7 @@ pipeline {
         stage('Automated UI tests') {
             steps {
                 dir('tests') {
-                    bat 'mvn -B clean test'
+                    bat 'mvn -B clean test -DbaseUrl="%BASE_URL%" -DseleniumUrl="%SELENIUM_URL%"'
                 }
             }
             post {
