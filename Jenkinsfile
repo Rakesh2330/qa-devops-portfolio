@@ -10,6 +10,7 @@ pipeline {
         BASE_URL = 'http://localhost:3000'
         SELENIUM_URL = 'http://localhost:4444/wd/hub'
         APP_CONTAINER = 'mediashop-demo'
+        TEST_CONTAINER = 'mediashop-test'
         APP_IMAGE = 'mediashop-demo:latest'
     }
 
@@ -20,38 +21,30 @@ pipeline {
             }
         }
 
-        stage('Install dependencies') {
+        stage('Verify tools and install dependencies') {
             steps {
-                sh 'npm install'
-                sh 'mvn -version'
-                sh 'java -version'
-                sh 'docker --version'
-                sh 'docker compose version'
+                bat 'npm install'
+                bat 'mvn -version'
+                bat 'java -version'
+                bat 'docker --version'
+                bat 'docker compose version'
             }
         }
 
         stage('Start test services') {
             steps {
-                sh 'docker compose up -d selenium'
-                sh '''
-                  (npm start > app-test.log 2>&1 & echo $! > app-test.pid)
-                  for i in $(seq 1 30); do
-                    if curl -fsS "$BASE_URL/health" >/dev/null; then
-                      echo "Test application is ready"
-                      exit 0
-                    fi
-                    sleep 2
-                  done
-                  cat app-test.log
-                  exit 1
-                '''
+                bat 'docker compose up -d selenium'
+                bat 'docker build -t %APP_IMAGE% .'
+                bat 'docker rm -f %TEST_CONTAINER% 2>NUL || exit /b 0'
+                bat 'docker run -d --name %TEST_CONTAINER% -p 3000:3000 %APP_IMAGE%'
+                bat '''powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ready=$false; for($i=0;$i -lt 30;$i++){ try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:3000/health -TimeoutSec 2; if($r.StatusCode -eq 200){$ready=$true;break} } catch {}; Start-Sleep -Seconds 2 }; if(-not $ready){docker logs mediashop-test; exit 1}"'''
             }
         }
 
         stage('Automated UI tests') {
             steps {
                 dir('tests') {
-                    sh 'mvn -B clean test'
+                    bat 'mvn -B clean test'
                 }
             }
             post {
@@ -61,44 +54,25 @@ pipeline {
             }
         }
 
-        stage('Build Docker image') {
-            steps {
-                sh 'docker build -t "$APP_IMAGE" .'
-            }
-        }
-
         stage('Deploy locally') {
             steps {
-                sh '''
-                  docker rm -f "$APP_CONTAINER" >/dev/null 2>&1 || true
-                  docker run -d --name "$APP_CONTAINER" --restart unless-stopped -p 8080:3000 "$APP_IMAGE"
-                  for i in $(seq 1 20); do
-                    if curl -fsS http://localhost:8080/health >/dev/null; then
-                      echo "Deployment successful: http://localhost:8080"
-                      exit 0
-                    fi
-                    sleep 2
-                  done
-                  docker logs "$APP_CONTAINER"
-                  exit 1
-                '''
+                bat 'docker rm -f %APP_CONTAINER% 2>NUL || exit /b 0'
+                bat 'docker run -d --name %APP_CONTAINER% --restart unless-stopped -p 8080:3000 %APP_IMAGE%'
+                bat '''powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ready=$false; for($i=0;$i -lt 20;$i++){ try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:8080/health -TimeoutSec 2; if($r.StatusCode -eq 200){$ready=$true;break} } catch {}; Start-Sleep -Seconds 2 }; if(-not $ready){docker logs mediashop-demo; exit 1}; Write-Output 'Deployment successful: http://localhost:8080'"'''
             }
         }
     }
 
     post {
         always {
-            sh '''
-              if [ -f app-test.pid ]; then kill "$(cat app-test.pid)" >/dev/null 2>&1 || true; fi
-              docker compose down --remove-orphans || true
-            '''
-            archiveArtifacts artifacts: 'app-test.log', allowEmptyArchive: true
+            bat 'docker rm -f %TEST_CONTAINER% 2>NUL || exit /b 0'
+            bat 'docker compose down --remove-orphans || exit /b 0'
         }
         success {
-            echo 'Pipeline passed: tests reported and app deployed on port 8080.'
+            echo 'Pipeline passed: UI tests reported and app deployed on port 8080.'
         }
         failure {
-            echo 'Pipeline failed. Review console output and the Test Result report.'
+            echo 'Pipeline failed. Review the console output and Test Result report.'
         }
     }
 }
