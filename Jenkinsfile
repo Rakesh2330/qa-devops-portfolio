@@ -21,19 +21,29 @@ pipeline {
             }
         }
 
+        stage('Verify Docker Compose') {
+            steps {
+                bat '''
+                    whoami
+                    "C:\\Users\\Techbuild Hub\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" version
+                    docker info
+                '''
+            }
+        }
+
         stage('Verify tools and install dependencies') {
             steps {
                 bat 'npm install'
                 bat 'mvn -version'
                 bat 'java -version'
                 bat 'docker --version'
-                bat '"%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" version'
+                bat '"C:\\Users\\Techbuild Hub\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" version'
             }
         }
 
         stage('Start test services') {
             steps {
-                bat '"%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" up -d selenium'
+                bat '"C:\\Users\\Techbuild Hub\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" up -d selenium'
                 bat 'docker build -t %APP_IMAGE% .'
                 bat 'docker rm -f %TEST_CONTAINER% 2>NUL || exit /b 0'
                 bat 'docker run -d --name %TEST_CONTAINER% -p 3000:3000 %APP_IMAGE%'
@@ -66,7 +76,7 @@ pipeline {
     post {
         always {
             bat 'docker rm -f %TEST_CONTAINER% 2>NUL || exit /b 0'
-            bat '"%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" down || exit /b 0'
+            bat '"C:\\Users\\Techbuild Hub\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" down || exit /b 0'
         }
         success {
             echo 'Pipeline passed: UI tests reported and app deployed on port 8080.'
