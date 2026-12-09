@@ -67,8 +67,8 @@ pipeline {
         stage('Deploy locally') {
             steps {
                 bat 'docker rm -f %APP_CONTAINER% 2>NUL || exit /b 0'
-                bat 'docker run -d --name %APP_CONTAINER% --restart unless-stopped -p 8080:3000 %APP_IMAGE%'
-                bat '''powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ready=$false; for($i=0;$i -lt 20;$i++){ try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:8080/health -TimeoutSec 2; if($r.StatusCode -eq 200){$ready=$true;break} } catch {}; Start-Sleep -Seconds 2 }; if(-not $ready){docker logs mediashop-demo; exit 1}; Write-Output 'Deployment successful: http://localhost:8080'"'''
+                bat 'docker run -d --name %APP_CONTAINER% --restart unless-stopped -p 8081:3000 %APP_IMAGE%'
+                bat '''powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ready=$false; for($i=0;$i -lt 20;$i++){ try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:8081/health -TimeoutSec 2; if($r.StatusCode -eq 200){$ready=$true;break} } catch {}; Start-Sleep -Seconds 2 }; if(-not $ready){docker logs mediashop-demo; exit 1}; Write-Output 'Deployment successful: http://localhost:8081'"'''
             }
         }
     }
@@ -79,7 +79,7 @@ pipeline {
             bat '"C:\\Users\\Techbuild Hub\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" down || exit /b 0'
         }
         success {
-            echo 'Pipeline passed: UI tests reported and app deployed on port 8080.'
+            echo 'Pipeline passed: UI tests reported and app deployed on port 8081.'
         }
         failure {
             echo 'Pipeline failed. Review the console output and Test Result report.'
