@@ -1,0 +1,11 @@
+services:
+  selenium:
+    image: selenium/standalone-chrome:4.27.0
+    shm_size: 2gb
+    ports:
+      - "4444:4444"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4444/status | grep -q '\"ready\": true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12

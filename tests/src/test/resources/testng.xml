@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="MediShop UI Suite" verbose="1">
+  <test name="Login tests">
+    <classes>
+      <class name="com.portfolio.LoginTests"/>
+    </classes>
+  </test>
+</suite>

@@ -1,0 +1,14 @@
+{
+  "name": "mediashop-qa-devops-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo app for a QA automation and DevOps portfolio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:ui": "cd tests && mvn clean test"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

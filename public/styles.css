@@ -1,0 +1,17 @@
+:root { font-family: Inter, system-ui, Arial, sans-serif; color: #10243a; background: #f2f6fb; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.card { width: min(100%, 420px); background: white; padding: 36px; border-radius: 20px; box-shadow: 0 18px 55px #12345618; }
+.logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #087f8c; color: white; font-size: 34px; font-weight: 700; }
+.eyebrow { margin: 22px 0 8px; color: #087f8c; letter-spacing: .14em; font-size: 12px; font-weight: 800; }
+h1 { margin: 0; font-size: 30px; }
+.subtitle { color: #64748b; margin: 10px 0 26px; }
+label { display: block; margin: 16px 0 7px; font-size: 14px; font-weight: 650; }
+input { width: 100%; padding: 13px 14px; border: 1px solid #d5deea; border-radius: 10px; font: inherit; }
+input:focus { outline: 3px solid #087f8c25; border-color: #087f8c; }
+button { margin-top: 22px; width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #087f8c; color: white; font: inherit; font-weight: 750; cursor: pointer; }
+button:hover { background: #066b75; }
+#message { min-height: 22px; font-size: 14px; font-weight: 650; }
+#message.error { color: #b42318; }
+#message.success { color: #067647; }
+.hint { margin: 18px 0 0; padding: 12px; border-radius: 9px; background: #f2f6fb; color: #526579; font-size: 12px; line-height: 1.6; }
