@@ -17,7 +17,7 @@ public class LoginTests {
 
     @BeforeMethod
     public void setUp() throws Exception {
-        baseUrl = System.getProperty("baseUrl", "http://localhost:3000");
+        baseUrl = System.getProperty("baseUrl", "http://host.docker.internal:3000");
         String seleniumUrl = System.getProperty("seleniumUrl", "http://localhost:4444/wd/hub");
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--no-sandbox", "--disable-dev-shm-usage");
